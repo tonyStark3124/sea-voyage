@@ -418,9 +418,13 @@ const PHOTOS={
  teak:{u:'f/fc/Wood003_4K_Color.png/500px-Wood003_4K_Color.png',m:'none',o:{nocrop:1},cr:'Wood003, ambientCG.com, CC0'},
  darkwood:{u:'1/12/Wood004_4K_Color.png/500px-Wood004_4K_Color.png',m:'none',o:{nocrop:1},cr:'Wood004, ambientCG.com, CC0'},
  longtail1:{u:'5/5e/201312071139b_ps.jpg/500px-201312071139b_ps.jpg',m:'sky',o:{...SKYK,step:22},cr:'Longtail boat, Andaman Sea, Hartmann Linge, CC BY-SA 4.0'},
+ karst1:{u:'e/eb/Khao_Phing_Kan_and_Koh_Tapu_%28James_Bond_Island%29.jpg/500px-Khao_Phing_Kan_and_Koh_Tapu_%28James_Bond_Island%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[0,0,1,.73],keepBottom:1},cr:'Khao Phing Kan and Koh Tapu, Kemal Kaya, CC BY-SA 2.5'},
+ karst2:{u:'7/73/Khao_Phing_Kan_%2814974551496%29.jpg/500px-Khao_Phing_Kan_%2814974551496%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[0,0,1,.78],keepBottom:1},cr:'Khao Phing Kan, Robert Haandrikman, CC BY 2.0'},
+ karst3:{u:'6/6f/Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%281%29.jpg/500px-Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%281%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[.08,0,1,.93],keepBottom:1},cr:'Phang Nga J. Bond Island, Roma Neus, CC BY 3.0'},
+ karst4:{u:'1/10/Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%284%29.jpg/500px-Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%284%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[.2,0,1,.82],keepBottom:1},cr:'Phang Nga J. Bond Island, Roma Neus, CC BY 3.0'},
  palm1:{u:'d/db/A_Palm_tree.jpg/500px-A_Palm_tree.jpg',m:'sky',o:{...SKYK,crop:[.12,.12,.95,.985],holes:1},an:.43,cr:'A Palm tree, Kenogenic, CC BY-SA 4.0'},
  palm2:{u:'0/09/Topical_palm%2C_Coconut_Tree.jpg/500px-Topical_palm%2C_Coconut_Tree.jpg',m:'sky',o:{...SKYK,crop:[.08,.2,.9,.99],holes:1},an:.57,cr:'Topical palm, Coconut Tree, Rica Rentutar, CC BY 4.0'}};
-const PHV='p4';const PH={},PAT={};let photosOn=store.get('voy.photos',true);
+const PHV='p5';const PH={},PAT={};let photosOn=store.get('voy.photos',true);
 function cutLoad(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url})}
 async function cutout(url,mode,o={}){const im=await cutLoad(url);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
  if(o.crop){const [a,b,cc,dd]=o.crop;const W0=im.naturalWidth,H0=im.naturalHeight;c.width=Math.round((cc-a)*W0);c.height=Math.round((dd-b)*H0);x.drawImage(im,-a*W0,-b*H0)}else x.drawImage(im,0,0);
@@ -428,7 +432,7 @@ async function cutout(url,mode,o={}){const im=await cutLoad(url);const c=documen
  const isBgCol=k=>{const r=d[k],g=d[k+1],b=d[k+2];if(d[k+3]<20)return true;if(mode==='white')return r>o.wmin&&g>o.wmin&&b>o.wmin&&Math.max(r,g,b)-Math.min(r,g,b)<o.sat;
    const blu=b-r*.9,sat=Math.max(r,g,b)-Math.min(r,g,b),mx=Math.max(r,g,b);return mx>(o.vmin||95)&&((b>=r-6&&blu>o.blu)||(sat<o.sat&&mx>o.grey))};
  const push=i=>{if(!bg[i]&&isBgCol(i*4)){bg[i]=1;q[qt++]=i}};
- for(let X=0;X<w;X++){push(X);push((h-1)*w+X)}for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
+ for(let X=0;X<w;X++){push(X);if(!o.keepBottom)push((h-1)*w+X)}for(let Y=0;Y<h;Y++){push(Y*w);push(Y*w+w-1)}
  while(qh<qt){const i=q[qh++],X=i%w,Y=(i/w)|0,k=i*4;for(const j of [X>0?i-1:-1,X<w-1?i+1:-1,Y>0?i-w:-1,Y<h-1?i+w:-1]){if(j<0||bg[j])continue;const kk=j*4;const df=Math.abs(d[k]-d[kk])+Math.abs(d[k+1]-d[kk+1])+Math.abs(d[k+2]-d[kk+2]);if(df<t1*3&&isBgCol(kk)){bg[j]=1;q[qt++]=j}}}
  if(o.holes)for(let i=0;i<N;i++){const k=i*4,r=d[k],g=d[k+1],b=d[k+2];if(b>r+40&&b>g+8&&b>120)bg[i]=1}
  for(let i=0;i<N;i++){if(bg[i])d[i*4+3]=0}
@@ -946,6 +950,7 @@ function draw(dt){
     g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.stroke();g.globalCompositeOperation='source-over'}
   if(view==='walk')walkGround();
   if(view==='hammock'||view==='swing')sandStrip();
+  if(view==='sail'||view==='walk')coast25(dt);
   while(oi<water.length)drawObj(water[oi++]);
   gr=g.createLinearGradient(0,HZ,0,HZ+H*.07);gr.addColorStop(0,rgba(P.skyB,view==='walk'?.12:.25));gr.addColorStop(1,rgba(P.skyB,0));g.fillStyle=gr;g.fillRect(0,HZ,W,H*.07);
   g.globalCompositeOperation='lighter';
@@ -1097,6 +1102,61 @@ Object.assign(DRAW,{
 
 /* --- ground for each view --- */
 const shoreX=z=>-2.6-1.3*Math.sin((z+scroll)*.013)-.6*Math.sin((z+scroll)*.041);
+/* ================= coast in depth (plain 2D drawing, works on every device) =================
+   A shore runs along the right side; the jungle bank, real photo palms, limestone cliffs and boats are placed
+   in the world and drawn in perspective, far to near, so they grow and pass by as you sail or walk. */
+const C25={cell:14,tint:{},tintT:-9,tintKey:''};
+function h25(n,k){let x=Math.imul((n|0)^0x9e3779b9,0x85ebca6b)^Math.imul(k|0,0xc2b2ae35);x^=x>>>15;x=Math.imul(x,0x2c1b3c6d);x^=x>>>12;return (x>>>0)/4294967296}
+// right-hand land edge (water side) in world units, for a world distance zw
+function edge25(zw){return view==='walk'?shoreX(zw-scroll)+9+3*Math.sin(zw*.021)+1.5*Math.sin(zw*.07):48+18*Math.sin(zw*.0037)+7*Math.sin(zw*.011+1)}
+function bank25(zw){const t=place==='thailand'?14:place==='india'?10:7;return t+5*h25(Math.floor(zw/9),3)+4*Math.sin(zw*.013)}
+// a sprite drawn darker at night and lost in haze far away: 4 tinted copies, remade every few seconds
+function tint25(k,lv){const im=PH[k];if(!im)return null;const key=k+lv;if(C25.tint[key])return C25.tint[key];
+  const c=document.createElement('canvas'),w=Math.min(im.width,360),h=Math.round(im.height*w/im.width);c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+  x.globalCompositeOperation='source-atop';const hz=[0,.22,.45,.7][lv],dk=P.dark*.62;
+  if(dk>.01){x.fillStyle=rgba([14,20,40],dk);x.fillRect(0,0,w,h)}if(hz>0){x.fillStyle=rgba(mix3(P.skyB,P.far,.4),hz*(1-P.dark*.4));x.fillRect(0,0,w,h)}
+  const warm=clamp(1-Math.abs(P.dark-.4)/.3,0,1)*(1-P.moon);if(warm>.05){x.fillStyle=rgba(P.glow,.12*warm);x.fillRect(0,0,w,h)}
+  return C25.tint[key]=c}
+function spr25(k,X,Yb,hgt,z,flip,anX=.5){const lv=z<60?0:z<220?1:z<700?2:3,im=tint25(k,lv);if(!im)return false;const w=hgt*im.width/im.height;
+  if(X+w*(1-anX)<-20||X-w*anX>W+20||hgt<1.2)return true;if(flip){g.save();g.translate(X,0);g.scale(-1,1);g.drawImage(im,-w*anX,Yb-hgt,w,hgt);g.restore()}else g.drawImage(im,X-w*anX,Yb-hgt,w,hgt);return true}
+function coast25(dt){
+  if(!photosOn&&!PH.palm1){}
+  const key=(P.dark*20|0)+'|'+(P.skyB[0]>>4)+(P.skyB[1]>>4)+(P.far[0]>>4);if(key!==C25.tintKey&&T-C25.tintT>2.5){C25.tint={};C25.tintKey=key;C25.tintT=T}
+  const zN=view==='walk'?2.2:6,zF=view==='walk'?900:2600,items=[];
+  // land bank: slices far to near
+  const PL=PLACES[place],sand=shade(PL.sand,1,.62),jung=place==='zanzibar'?[52,92,48]:place==='india'?[70,96,44]:[36,84,40];
+  const zs=[];for(let z=zF;z>zN;z/=1.06)zs.push(z);zs.push(zN);
+  let prev=null;
+  for(const z of zs){const zw=z+scroll,s=F/z,xe=edge25(zw),bk=bank25(zw),xj=xe+(view==='walk'?4:7);
+    const cur={z,s,Xe:W/2+xe*s,Xj:W/2+xj*s,Yg:HZ+(camH-.3)*s,Yt:HZ+(camH-bk)*s};
+    if(prev){const hz=clamp((z-150)/1600,0,1),dk=P.dark;
+      // beach strip
+      if(view==='sail'){g.fillStyle=rgba(mix3(mix3(sand,P.skyB,hz*.7),[20,25,45],dk*.55));g.beginPath();g.moveTo(prev.Xe,prev.Yg);g.lineTo(cur.Xe,cur.Yg);g.lineTo(cur.Xj,cur.Yg);g.lineTo(prev.Xj,prev.Yg);g.fill()}
+      // jungle wall with a bumpy tree line
+      const c0=mix3(mix3(jung,P.far,hz*.75),[10,16,28],dk*.6),c1=mix3(c0,[0,0,0],.25);
+      const gr=g.createLinearGradient(0,cur.Yt,0,cur.Yg);gr.addColorStop(0,rgba(mix3(c0,P.glow,.08*(1-dk)))); gr.addColorStop(1,rgba(c1));g.fillStyle=gr;
+      g.beginPath();g.moveTo(prev.Xj,prev.Yg);const n=Math.max(2,Math.min(8,((cur.Xj-prev.Xj)/(6*DPR))|0));
+      for(let i=0;i<=n;i++){const t=i/n,X=lerp(prev.Xj,cur.Xj,t),Y=lerp(prev.Yt,cur.Yt,t),ss=lerp(prev.s,cur.s,t);g.lineTo(X,Y-ss*(1.2+1.6*h25(Math.floor((lerp(prev.z,z,t)+scroll)*1.3),7)))}
+      g.lineTo(cur.Xj,cur.Yg);g.lineTo(W*2,cur.Yg);g.lineTo(W*2,prev.Yt);g.closePath();g.fill()}
+    prev=cur}
+  // things placed in the world, cell by cell
+  const c=C25.cell,n0=Math.floor((scroll+zN)/c),n1=Math.floor((scroll+zF)/c);
+  for(let n=n1;n>=n0;n--){const zw=n*c,z=zw-scroll;if(z<zN||z>zF)continue;const xe=edge25(zw),r=h25(n,1);
+    // palms along the beach
+    if((PH.palm1||PH.palm2)&&r<(place==='thailand'?.75:.9)){for(let j=0;j<(z<300?2:1);j++){const zz=z+h25(n,10+j)*c,d=(view==='walk'?4:6)+h25(n,20+j)*6;items.push({z:zz,k:h25(n,30+j)<.5?'palm1':'palm2',x:xe+d,y:.2,h:8+h25(n,40+j)*6,fl:h25(n,50+j)<.5,palm:1})}}
+    // limestone cliffs behind the beach (Thailand), sometimes out in the sea
+    if(place==='thailand'&&n%9===0&&h25(n,2)<.8){const kk='karst'+(1+(h25(n,3)*4|0));items.push({z:z+40,k:kk,x:xe+30+h25(n,4)*90,y:-2,h:60+h25(n,5)*70,fl:h25(n,6)<.5})}
+    if(place==='thailand'&&view==='sail'&&n%23===5){const kk='karst'+(1+(h25(n,7)*4|0));items.push({z,k:kk,x:-(60+h25(n,8)*260),y:-1.5,h:40+h25(n,9)*60,fl:h25(n,11)<.5})}
+    // boats moored off the beach
+    if(n%5===2&&h25(n,12)<.6){const bk=place==='zanzibar'?(h25(n,13)<.5?'dhow1':'dhow2'):'longtail1';items.push({z,k:bk,x:xe-(view==='walk'?8:10)-h25(n,14)*18,y:-.45+Math.sin(T*1.1+n)*.08,h:bk==='longtail1'?3.2:8,fl:h25(n,15)<.5,boat:1})}}
+  items.sort((a,b)=>b.z-a.z);
+  for(const it of items){if(!PH[it.k])continue;const s=F/it.z,X=W/2+it.x*s,Yb=HZ+(camH-it.y)*s;
+    if(it.palm){// trunk drawn, crown from the photo
+      const ht=it.h*s,lean=(it.fl?-1:1)*ht*.12,sw=Math.sin(T*1.1+it.z)*ht*.012;const tw=Math.max(1,ht*.025);
+      const tc=mix3(mix3([120,98,72],P.far,clamp((it.z-150)/1500,0,1)*.7),[10,14,24],P.dark*.6);g.strokeStyle=rgba(tc);g.lineWidth=tw;g.lineCap='round';
+      g.beginPath();g.moveTo(X,Yb);g.quadraticCurveTo(X+lean*.2,Yb-ht*.5,X+lean+sw,Yb-ht*.8);g.stroke();
+      spr25(it.k,X+lean+sw,Yb-ht*.8+ht*.62*.33,ht*.62,it.z,it.fl,PHOTOS[it.k].an||.5)}
+    else spr25(it.k,X,Yb,it.h*s,it.z,it.fl)}}
 function walkGround(){const PL=PLACES[place],sand=shade(PL.sand,1,.62),wet=mix3(sand,P.near,.16);
   const wash=.5+.5*Math.sin(T*.55),pts=[[],[],[],[]];
   for(let i=0;i<=70;i++){const z=1.1*Math.pow(1.1,i);if(z>1500)break;const s=F/z,y=HZ+camH*s,sx0=shoreX(z);
@@ -1904,7 +1964,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v13  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v14  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

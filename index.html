@@ -417,9 +417,10 @@ const PHOTOS={
  dhow2:{u:'9/90/Mashua_in_Msasani_Bay_at_sunrise.jpg/500px-Mashua_in_Msasani_Bay_at_sunrise.jpg',m:'sky',o:{...SKYK,crop:[.38,.08,.72,.79]},cr:'Mashua in Msasani Bay at sunrise, LizaLotter, CC BY-SA 4.0'},
  teak:{u:'f/fc/Wood003_4K_Color.png/500px-Wood003_4K_Color.png',m:'none',o:{nocrop:1},cr:'Wood003, ambientCG.com, CC0'},
  darkwood:{u:'1/12/Wood004_4K_Color.png/500px-Wood004_4K_Color.png',m:'none',o:{nocrop:1},cr:'Wood004, ambientCG.com, CC0'},
+ longtail1:{u:'5/5e/201312071139b_ps.jpg/500px-201312071139b_ps.jpg',m:'sky',o:{...SKYK,step:22},cr:'Longtail boat, Andaman Sea, Hartmann Linge, CC BY-SA 4.0'},
  palm1:{u:'d/db/A_Palm_tree.jpg/500px-A_Palm_tree.jpg',m:'sky',o:{...SKYK,crop:[.12,.12,.95,.985],holes:1},an:.43,cr:'A Palm tree, Kenogenic, CC BY-SA 4.0'},
  palm2:{u:'0/09/Topical_palm%2C_Coconut_Tree.jpg/500px-Topical_palm%2C_Coconut_Tree.jpg',m:'sky',o:{...SKYK,crop:[.08,.2,.9,.99],holes:1},an:.57,cr:'Topical palm, Coconut Tree, Rica Rentutar, CC BY 4.0'}};
-const PHV='p3';const PH={},PAT={};let photosOn=store.get('voy.photos',true);
+const PHV='p4';const PH={},PAT={};let photosOn=store.get('voy.photos',true);
 function cutLoad(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url})}
 async function cutout(url,mode,o={}){const im=await cutLoad(url);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
  if(o.crop){const [a,b,cc,dd]=o.crop;const W0=im.naturalWidth,H0=im.naturalHeight;c.width=Math.round((cc-a)*W0);c.height=Math.round((dd-b)*H0);x.drawImage(im,-a*W0,-b*H0)}else x.drawImage(im,0,0);
@@ -1627,7 +1628,14 @@ function init3D(){const T3=THREE;
     if(kind==='fishing'){push([[-.6,Hh+1.1,-.3],[.6,Hh+1.1,-.3],[-.6,Hh,-.3]],[.95,.95,.9]);push([[.6,Hh+1.1,-.3],[.6,Hh,-.3],[-.6,Hh,-.3]],[.95,.95,.9])}
     g2.setAttribute('position',new T3.Float32BufferAttribute(P2,3));g2.setAttribute('color',new T3.Float32BufferAttribute(C2,3));g2.computeVertexNormals();return g2}
   const BG={longtail:boatGeo('longtail'),dhow:boatGeo('dhow'),fishing:boatGeo('fishing')};const boatMat=new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide});
-  const boats=[];for(let i=0;i<7;i++){const m=new T3.Mesh(BG.longtail,boatMat);m.visible=false;scene.add(m);boats.push({m,z:1e9,v:0})}
+  // real photo boats (cut from free photos): a flat picture standing on the water, always turned to the viewer
+  const bbG=new T3.PlaneGeometry(1,1);bbG.translate(0,.5,0);const bbMats={};
+  function bbMat(k){if(bbMats[k])return bbMats[k];const im=PH[k];if(!im)return null;const tx=new T3.CanvasTexture(im instanceof HTMLCanvasElement?im:(()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c})());
+    tx.colorSpace=T3.SRGBColorSpace;const m=new T3.MeshBasicMaterial({map:tx,alphaTest:.4,side:T3.DoubleSide});
+    m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`vec4 wc=modelMatrix*vec4(0.,0.,0.,1.);float sx=length(modelMatrix[0].xyz),sy=length(modelMatrix[1].xyz);
+      vec3 tc=cameraPosition-wc.xyz;tc.y=0.;vec3 rt=normalize(vec3(-tc.z,0.,tc.x)+1e-4);vec3 wp=wc.xyz+rt*position.x*sx+vec3(0.,position.y*sy,0.);
+      vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;`)};m.userData.ar=im.height/im.width;return bbMats[k]=m}
+  const boats=[];for(let i=0;i<7;i++){const m=new T3.Mesh(BG.longtail,boatMat);m.visible=false;scene.add(m);const ph=new T3.Mesh(bbG,new T3.MeshBasicMaterial());ph.visible=false;ph.frustumCulled=false;scene.add(ph);boats.push({m,ph,z:1e9,v:0})}
   // ---------- dolphins: small and far
   const dg=new T3.SphereGeometry(1,10,6);dg.scale(.35,.32,1.1);const dol=[];const dm=new T3.MeshLambertMaterial({color:0x4a5866});
   for(let i=0;i<3;i++){const m=new T3.Mesh(dg,dm);const f=new T3.Mesh(new T3.ConeGeometry(.15,.45,4),dm);f.position.set(0,.35,.1);f.rotation.x=-.4;m.add(f);m.visible=false;scene.add(m);dol.push({m,t:9})}
@@ -1662,7 +1670,7 @@ function init3D(){const T3=THREE;
     const m=new T3.Points(g2,new T3.PointsMaterial({size,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,sizeAttenuation:true,fog:false}));m.frustumCulled=false;scene.add(m);return m}
   const bulbs=pts(240,1.1),fwP=pts(900,2.6),lant=pts(80,2.2),fire=pts(60,1.6);const fwS=[];
   const lantS=[...Array(80)].map(()=>({x:0,y:-99,z:0,v:0,ph:Math.random()*7}));
-  W3={T3,r,scene,cam,U,sky,water,chunks,makeChunk,bushes,trunks,fronds,nuts,crowns,crownMat,crownFill,buildCrowns,crownOn:()=>crownReady,isles,IG,boats,BG,dol,fg,bow,ham,swg,ter,bulbs,fwP,lant,fire,fwS,lantS,sun,hemi,
+  W3={T3,r,scene,cam,U,sky,water,chunks,makeChunk,bbMat,bbMats,bushes,trunks,fronds,nuts,crowns,crownMat,crownFill,buildCrowns,crownOn:()=>crownReady,isles,IG,boats,BG,dol,fg,bow,ham,swg,ter,bulbs,fwP,lant,fire,fwS,lantS,sun,hemi,
     camZ:0,yaw:0,lastView:null,post:null,rt:null,w:0,h:0,camPos:new T3.Vector3(),lookYaw:0,fade:0};
   setupPost();cv.style.position='fixed';cv.style.inset='0';cv.style.zIndex='1';
   W3.camZ=0}
@@ -1745,9 +1753,13 @@ function render3D(dt){const w=W3,T3=w.T3,U=w.U;if(!w)return;
       s.m.position.set(shore3(s.z)+rnd(220,800)*(view==='sail'?1:1),0,s.z);s.m.rotation.y=Math.random()*6;s.m.visible=true}}}
   // boats anchored near shore and sailing far
   const bk2=place==='zanzibar'?'dhow':place==='india'?'fishing':'longtail';
-  for(const bt of w.boats){if(bt.z>z+40||bt.z===1e9){bt.z=z-rnd(60,900);bt.m.geometry=w.BG[Math.random()<.8?bk2:pick(['longtail','dhow','fishing'])];const far=Math.random()<.45;
+  for(const bt of w.boats){if(bt.z>z+40||bt.z===1e9){bt.z=z-rnd(60,900);const kind=Math.random()<.8?bk2:pick(['longtail','dhow','fishing']);bt.m.geometry=w.BG[kind];const far=Math.random()<.45;
+      // a real photo boat when we have one for this kind of boat
+      const pk=kind==='longtail'||kind==='fishing'?'longtail1':Math.random()<.5?'dhow1':'dhow2',pm=photosOn&&w.bbMat(pk);bt.usePh=!!pm;
+      if(pm){bt.ph.material=pm;const Lb=kind==='dhow'?13:9;bt.ph.scale.set(Lb,Lb*pm.userData.ar,1)}
       bt.off=far?rnd(120,500):rnd(12,55);bt.v=far?rnd(1,3)*(Math.random()<.5?-1:1):0;bt.m.rotation.y=far?(bt.v>0?Math.PI:0)+rnd(-.3,.3):rnd(0,6.28);bt.m.visible=true}
-    bt.z+=bt.v*dt;bt.m.position.set(shore3(bt.z)+bt.off,Math.sin(T*1.1+bt.off)*.08-.05,bt.z);bt.m.rotation.z=Math.sin(T*.9+bt.off)*.04}
+    bt.z+=bt.v*dt;bt.m.position.set(shore3(bt.z)+bt.off,Math.sin(T*1.1+bt.off)*.08-.05,bt.z);bt.m.rotation.z=Math.sin(T*.9+bt.off)*.04;
+    bt.m.visible=bt.z!==1e9&&!bt.usePh;bt.ph.visible=bt.z!==1e9&&!!bt.usePh;if(bt.usePh){bt.ph.position.set(bt.m.position.x,bt.m.position.y-.45,bt.z);const k=.95*(1-P.dark*.72);bt.ph.material.color.setRGB(k,k*.97,k*.92)}}
   // dolphins far out
   for(const d of w.dol){d.t+=dt*.8;if(d.t>1){d.m.visible=false;if(view==='sail'||view==='cliff'){if(Math.random()<dt*.04&&P.dark<.5){d.t=0;d.x=x+rnd(80,220);d.z=z-rnd(150,350);d.dir=Math.random()<.5?1:-1;d.m.visible=true}}}
     if(d.t<=1){const a=Math.PI*d.t;d.m.position.set(d.x,Math.sin(a)*1.6-.4,d.z+d.dir*d.t*6);d.m.rotation.set(-Math.cos(a)*.8*d.dir,0,0);d.m.scale.setScalar(1)}}

@@ -1173,6 +1173,10 @@ function coast25(dt){
   const key=(P.dark*20|0)+'|'+(P.skyB[0]>>4)+(P.skyB[1]>>4)+(P.far[0]>>4);if(key!==C25.tintKey&&T-C25.tintT>2.5){C25.tint={};C25.tintKey=key;C25.tintT=T}
   const md0=plan.mood,live0=md0==='party'?1:md0==='fun'?.75:md0==='romantic'?.45:.3;
   const zN=view==='walk'?2.2:6,zF=view==='walk'?900:2600,items=[];
+  // limestone cliffs stand behind the jungle, so they are drawn first and the trees cover their feet
+  if(place==='thailand'){const c=C25.cell,back=[];for(let n=Math.floor((scroll+zF)/c);n>=Math.floor((scroll+zN)/c);n--){const zw=n*c,z=zw-scroll;if(z<zN||z>zF)continue;
+      if(n%9===0&&h25(n,2)<.8)back.push({z:z+40,k:'karst'+(1+(h25(n,3)*4|0)),x:edge25(zw)+34+h25(n,4)*90,h:60+h25(n,5)*70,fl:h25(n,6)<.5})}
+    back.sort((a,b)=>b.z-a.z);for(const it of back){const s=F/it.z;spr25(it.k,W/2+it.x*s,HZ+(camH+2)*s,it.h*s,it.z,it.fl)}}
   // land bank: slices far to near
   const PL=PLACES[place],sand=shade(PL.sand,1,.62),jung=place==='zanzibar'?[52,92,48]:place==='india'?[70,96,44]:[36,84,40];
   const zs=[];for(let z=zF;z>zN;z/=1.06)zs.push(z);zs.push(zN);
@@ -1195,7 +1199,6 @@ function coast25(dt){
     // palms along the beach
     if((PH.palm1||PH.palm2)&&r<(place==='thailand'?.75:.9)){for(let j=0;j<(z<300?2:1);j++){const zz=z+h25(n,10+j)*c,d=(view==='walk'?4:6)+h25(n,20+j)*6;{const r3=h25(n,30+j);if(PH.k_palm&&r3<.3)items.push({z:zz,k:'k_palm',x:xe+d,y:.2,h:10+h25(n,40+j)*6,fl:h25(n,50+j)<.5,kpalm:1});else items.push({z:zz,k:r3<.65?'palm1':'palm2',x:xe+d,y:.2,h:8+h25(n,40+j)*6,fl:h25(n,50+j)<.5,palm:1})}}}
     // limestone cliffs behind the beach (Thailand), sometimes out in the sea
-    if(place==='thailand'&&n%9===0&&h25(n,2)<.8){const kk='karst'+(1+(h25(n,3)*4|0));items.push({z:z+40,k:kk,x:xe+30+h25(n,4)*90,y:-2,h:60+h25(n,5)*70,fl:h25(n,6)<.5})}
     if(place==='thailand'&&view==='sail'&&n%23===5){const kk='karst'+(1+(h25(n,7)*4|0));items.push({z,k:kk,x:-(60+h25(n,8)*260),y:-1.5,h:40+h25(n,9)*60,fl:h25(n,11)<.5})}
     // painted parasols on the sand, more when the music is happy
     if(PH['k_parasol-red']&&h25(n,100)<(.12+live0*.4)*pr0('parasols')){items.push({z:z+h25(n,101)*c,k:h25(n,102)<.5?'k_parasol-red':'k_parasol-yellow',x:view==='walk'?xe-1-h25(n,103)*3.5:xe+2+h25(n,103)*2,y:0,h:2.4,fl:h25(n,104)<.5,parasol:1})}
@@ -2041,7 +2044,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadKit();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v18  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v19  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

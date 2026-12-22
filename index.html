@@ -1449,7 +1449,7 @@ function load3D(){if(!w3On||W3||w3Fail)return;if(window.THREE){init3D();return}
   {const t=document.createElement('canvas'),gl=t.getContext('webgl2');if(gl){try{const di=gl.getExtension('WEBGL_debug_renderer_info');w3Gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):''}catch(e){}}
    // if the page crashed while the 3D was starting last time, start lighter; after repeated crashes stay with the painted screen
    const boots=store.get('voy.3dBoot2',0);w3Ultra=boots>=2;if(boots>=5){w3Fail=true;w3Stat('העולם התלת-ממדי כובה כי המחשב קרס בזמן הטעינה. אפשר לנסות שוב: לבטל ולסמן מחדש את התיבה.');return}
-   w3Lite=true;w3CanUp=boots===0&&!/mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);store.set('voy.3dBoot2',boots+1);
+   w3Lite=true;w3CanUp=boots===0&&!/mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);store.set('voy.3dBoot2',boots+1);addEventListener('pagehide',()=>{if(!w3Fail)store.set('voy.3dBoot2',0)});
    if(!gl){let g1=null;try{g1=t.getContext('webgl')||t.getContext('experimental-webgl')}catch(e){}if(g1){w3Gl1=true;w3Lite=true;w3CanUp=false}}
    if(!gl&&!w3Gl1){w3Fail=true;w3Stat('העולם התלת-ממדי לא עלה: הדפדפן לא מאפשר גרפיקה תלת-ממדית. ב-Chrome: הגדרות > מערכת > להפעיל "שימוש בהאצת גרפיקה", ואז להפעיל מחדש את Chrome.');return}}
   w3Stat('טוען את העולם התלת-ממדי...');
@@ -1732,6 +1732,7 @@ function render3D(dt){const w=W3,T3=w.T3,U=w.U;if(!w)return;
   for(let ci=ci0-1;ci<=ci0+8;ci++)if(!w.chunks.has(ci)&&made<1){w.chunks.set(ci,w.makeChunk(ci,place));made++;w.palmsDirty=1}
   for(const [ci,c] of w.chunks)if(ci<ci0-2||ci>ci0+10){w.scene.remove(c.m);c.m.geometry.dispose();w.chunks.delete(ci);w.palmsDirty=1}
   {const k=.95*(1-P.dark*.72);w.crownMat.color.setRGB(k,k*.97,k*.92)}
+  if(!w.bbSeen&&photosOn&&PH.longtail1){w.bbSeen=1;for(const bt of w.boats)if(!bt.usePh&&Math.abs(bt.z-w.camZ)>150)bt.z=1e9}
   if(!w.crownOn()&&photosOn&&PH.palm1&&PH.palm2){try{w.buildCrowns();w.palmsDirty=1}catch(e){}}
   if(w.palmsDirty){w.palmsDirty=0;let n=0;const M=new T3.Matrix4(),Q=new T3.Quaternion(),S3=new T3.Vector3(),Pp=new T3.Vector3(),E3=new T3.Euler();
     for(const [,c] of w.chunks)for(const p of c.ps){if(n>=(w3Lite?350:900))break;const hgtP=(8+p[3]*7)*p[4];E3.set(0,p[3]*6.28,0);Q.setFromEuler(E3);S3.set(hgtP,hgtP,hgtP);Pp.set(p[0],p[1]-.3,p[2]);M.compose(Pp,Q,S3);

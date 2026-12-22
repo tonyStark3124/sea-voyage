@@ -1442,13 +1442,13 @@ function drawReal(dt){P=cur;const mo=motion,b=S.b.s,h=S.h.s,bk=beatK();
 const partyCol=t=>{const c=[[255,90,160],[90,160,255],[255,190,60],[150,90,255]];return c[Math.floor(t/4)%c.length]};
 
 /* ================= the 3D world: sail along real-looking coasts, walk the beach, painted like an old master ================= */
-let w3On=store.get('voy.3d',true),W3=null,w3Fail=false,w3Why='',w3Err=0,w3Lite=false,w3Ultra=false,w3Gpu='',w3Ok=0;
+let w3On=store.get('voy.3d',true),W3=null,w3Fail=false,w3Why='',w3Err=0,w3Lite=false,w3Ultra=false,w3CanUp=false,w3Fps=[],w3Gpu='',w3Ok=0;
 function w3Stat(t){w3Why=t;const e=document.getElementById('s3dStat');if(e)e.textContent=t}
 function load3D(){if(!w3On||W3||w3Fail)return;if(window.THREE){init3D();return}
   {const t=document.createElement('canvas'),gl=t.getContext('webgl2');if(gl){try{const di=gl.getExtension('WEBGL_debug_renderer_info');w3Gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):''}catch(e){}}
    // if the page crashed while the 3D was starting last time, start lighter; after repeated crashes stay with the painted screen
    const boots=store.get('voy.3dBoot2',0);w3Ultra=boots>=2;if(boots>=5){w3Fail=true;w3Stat('העולם התלת-ממדי כובה כי המחשב קרס בזמן הטעינה. אפשר לנסות שוב: לבטל ולסמן מחדש את התיבה.');return}
-   w3Lite=boots>=1||/intel|uhd|hd graphics|mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu);store.set('voy.3dBoot2',boots+1);
+   w3Lite=true;w3CanUp=boots===0&&!/mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);store.set('voy.3dBoot2',boots+1);
    if(!gl){w3Fail=true;w3Stat('העולם התלת-ממדי לא עלה: הדפדפן לא מאפשר גרפיקה תלת-ממדית. ב-Chrome: הגדרות > מערכת > להפעיל "שימוש בהאצת גרפיקה", ואז להפעיל מחדש את Chrome.');return}}
   w3Stat('טוען את העולם התלת-ממדי...');
   // the 3D library: first the copy next to this page (the website has one), then the public CDN
@@ -1772,7 +1772,9 @@ function render3D(dt){const w=W3,T3=w.T3,U=w.U;if(!w)return;
   // render: world to a target, then the painter's pass
   w.r.setRenderTarget(w.rt);w.r.render(w.scene,w.cam);w.r.setRenderTarget(null);
   const pm=w.post.mat.uniforms;pm.tD.value=w.rt.texture;pm.uPaint.value=paintOn&&!w3Ultra?1:0;pm.uR.value=w3Lite?1:2;
-  if(w3Ok<20){w3Ok+=dt;if(w3Ok>=20)store.set('voy.3dBoot2',0)}pm.uFade.value=ease(fadeA);pm.uFlash.value=flash*mo*(.3+partyNow);
+  if(w3Ok<20){w3Ok+=dt;if(w3Ok>=20)store.set('voy.3dBoot2',0)}
+  // measured speed: after a quiet start, a fast computer gets the full picture
+  if(w3CanUp&&w3Lite&&w3Ok>6){w3Fps.push(dt);if(w3Fps.length>=180){const avg=w3Fps.reduce((a,b)=>a+b,0)/w3Fps.length;w3Fps=[];if(avg<1/50){w3Lite=false;w.w=0;w.palmsDirty=1;w3Stat('העולם התלת-ממדי פועל ✓')}else w3CanUp=false}}pm.uFade.value=ease(fadeA);pm.uFlash.value=flash*mo*(.3+partyNow);
   pm.uWarm.value=.45+(plan.mood==='romantic'?.35:0)+P.dark*.1;pm.uT.value=T;
   w.r.render(w.post.ps,w.post.pc)}
 function draw3DOverlay(dt){g.clearRect(0,0,W,H);drawBirds(dt);if(view!=='cliff'||plan.mood==='romantic')drawPetals(dt)}
@@ -1887,7 +1889,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')}catch(e){gl2='err '+e.message}d.textContent=`v7  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot2',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')}catch(e){gl2='err '+e.message}d.textContent=`v8  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot2',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

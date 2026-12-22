@@ -1680,12 +1680,13 @@ function setupPost(){const {T3}=W3;
     vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`uniform sampler2D tD;uniform vec2 uRes;uniform float uR,uPaint,uFade,uFlash,uWarm,uDark,uT;varying vec2 vU;
       float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      vec4 qd(vec2 o){float r=uR*.5;vec3 c1=texture2D(tD,vU+o*r*.5).rgb,c2=texture2D(tD,vU+o*vec2(r*1.5,r*.5)).rgb,c3=texture2D(tD,vU+o*vec2(r*.5,r*1.5)).rgb,c4=texture2D(tD,vU+o*r*1.5).rgb;
+        vec3 m=(c1+c2+c3+c4)*.25;vec3 v=(c1*c1+c2*c2+c3*c3+c4*c4)*.25-m*m;return vec4(m,abs(v.r)+abs(v.g)+abs(v.b));}
       void main(){vec2 px=1./uRes;vec3 col;
-        if(uPaint>.5){vec3 m[4];vec3 s[4];for(int k=0;k<4;k++){m[k]=vec3(0.);s[k]=vec3(0.);}
-          for(int j=-3;j<=3;j++)for(int i=-3;i<=3;i++){if(abs(float(i))>uR||abs(float(j))>uR)continue;vec3 c=texture2D(tD,vU+vec2(float(i),float(j))*px).rgb;vec3 c2=c*c;
-            if(i<=0&&j<=0){m[0]+=c;s[0]+=c2;}if(i>=0&&j<=0){m[1]+=c;s[1]+=c2;}if(i<=0&&j>=0){m[2]+=c;s[2]+=c2;}if(i>=0&&j>=0){m[3]+=c;s[3]+=c2;}}
-          float n=(uR+1.)*(uR+1.);float best=1e9;col=m[0]/n;
-          for(int k=0;k<4;k++){vec3 mu=m[k]/n;vec3 v=abs(s[k]/n-mu*mu);float vv=v.r+v.g+v.b;if(vv<best){best=vv;col=mu;}}
+        if(uPaint>.5){
+          // quick 'painted' filter: of four small neighbourhoods keep the calmest one (16 lookups, no loops, so every graphics chip compiles it fast)
+          vec4 a=qd(px*vec2(-1.,-1.)),b=qd(px*vec2(1.,-1.)),c=qd(px*vec2(-1.,1.)),d=qd(px*vec2(1.,1.));
+          vec4 e=a.w<b.w?a:b;vec4 f=c.w<d.w?c:d;col=(e.w<f.w?e:f).rgb;
           // a touch of the sharp detail, and darker contours where forms meet
           vec3 c0=texture2D(tD,vU).rgb;col=mix(col,c0,.18);
           float l=dot(texture2D(tD,vU+vec2(px.x,0.)).rgb-texture2D(tD,vU-vec2(px.x,0.)).rgb,vec3(.33))+dot(texture2D(tD,vU+vec2(0.,px.y)).rgb-texture2D(tD,vU-vec2(0.,px.y)).rgb,vec3(.33));
@@ -1903,7 +1904,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v12  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v13  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

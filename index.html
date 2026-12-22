@@ -1442,14 +1442,15 @@ function drawReal(dt){P=cur;const mo=motion,b=S.b.s,h=S.h.s,bk=beatK();
 const partyCol=t=>{const c=[[255,90,160],[90,160,255],[255,190,60],[150,90,255]];return c[Math.floor(t/4)%c.length]};
 
 /* ================= the 3D world: sail along real-looking coasts, walk the beach, painted like an old master ================= */
-let w3On=store.get('voy.3d',true),W3=null,w3Fail=false,w3Why='',w3Err=0,w3Lite=false,w3Ultra=false,w3CanUp=false,w3Fps=[],w3Gpu='',w3Ok=0;
+let w3On=store.get('voy.3d',true),W3=null,w3Fail=false,w3Why='',w3Err=0,w3Lite=false,w3Ultra=false,w3CanUp=false,w3Fps=[],w3Gl1=false,w3Gpu='',w3Ok=0;
 function w3Stat(t){w3Why=t;const e=document.getElementById('s3dStat');if(e)e.textContent=t}
 function load3D(){if(!w3On||W3||w3Fail)return;if(window.THREE){init3D();return}
   {const t=document.createElement('canvas'),gl=t.getContext('webgl2');if(gl){try{const di=gl.getExtension('WEBGL_debug_renderer_info');w3Gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):''}catch(e){}}
    // if the page crashed while the 3D was starting last time, start lighter; after repeated crashes stay with the painted screen
    const boots=store.get('voy.3dBoot2',0);w3Ultra=boots>=2;if(boots>=5){w3Fail=true;w3Stat('העולם התלת-ממדי כובה כי המחשב קרס בזמן הטעינה. אפשר לנסות שוב: לבטל ולסמן מחדש את התיבה.');return}
    w3Lite=true;w3CanUp=boots===0&&!/mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);store.set('voy.3dBoot2',boots+1);
-   if(!gl){w3Fail=true;w3Stat('העולם התלת-ממדי לא עלה: הדפדפן לא מאפשר גרפיקה תלת-ממדית. ב-Chrome: הגדרות > מערכת > להפעיל "שימוש בהאצת גרפיקה", ואז להפעיל מחדש את Chrome.');return}}
+   if(!gl){let g1=null;try{g1=t.getContext('webgl')||t.getContext('experimental-webgl')}catch(e){}if(g1){w3Gl1=true;w3Lite=true;w3CanUp=false}}
+   if(!gl&&!w3Gl1){w3Fail=true;w3Stat('העולם התלת-ממדי לא עלה: הדפדפן לא מאפשר גרפיקה תלת-ממדית. ב-Chrome: הגדרות > מערכת > להפעיל "שימוש בהאצת גרפיקה", ואז להפעיל מחדש את Chrome.');return}}
   w3Stat('טוען את העולם התלת-ממדי...');
   // the 3D library: first the copy next to this page (the website has one), then the public CDN
   const srcs=(location.protocol.startsWith('http')?['three.min.js']:[]).concat(['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','https://unpkg.com/three@0.160.0/build/three.min.js']);
@@ -1485,7 +1486,7 @@ const mixC=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 
 const CH_L=160,CH_X0=-420,CH_X1=90,CH_SX=3,CH_SZ=3;
 function init3D(){const T3=THREE;
-  const r=new T3.WebGLRenderer({antialias:false,alpha:false,powerPreference:w3Lite?'default':'high-performance',stencil:false,depth:true});
+  const r=new (w3Gl1&&T3.WebGL1Renderer?T3.WebGL1Renderer:T3.WebGLRenderer)({antialias:false,alpha:false,powerPreference:w3Lite?'default':'high-performance',stencil:false,depth:true});
   r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{r.domElement.remove()}catch(_){}W3=null;w3Fail=true;store.set('voy.3dBoot2',Math.max(2,store.get('voy.3dBoot2',0)));w3Stat('העולם התלת-ממדי נעצר כי כרטיס המסך התעייף. בפעם הבאה הוא ייפתח במצב קל.')});
   r.setPixelRatio(1);r.outputColorSpace=T3.SRGBColorSpace;r.toneMapping=T3.NoToneMapping;
   const el=r.domElement;el.id='c3';el.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0';cv.parentNode.insertBefore(el,cv);
@@ -1889,7 +1890,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')}catch(e){gl2='err '+e.message}d.textContent=`v8  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot2',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v9  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot2',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

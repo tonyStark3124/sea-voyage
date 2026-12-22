@@ -1448,8 +1448,8 @@ function w3Stat(t){w3Why=t;const e=document.getElementById('s3dStat');if(e)e.tex
 function load3D(){if(!w3On||W3||w3Fail)return;if(window.THREE){init3D();return}
   {const t=document.createElement('canvas'),gl=t.getContext('webgl2');if(gl){try{const di=gl.getExtension('WEBGL_debug_renderer_info');w3Gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):''}catch(e){}}
    // if the page crashed while the 3D was starting last time, start lighter; after repeated crashes stay with the painted screen
-   const boots=store.get('voy.3dBoot2',0);w3Ultra=boots>=2;if(boots>=5){w3Fail=true;w3Stat('העולם התלת-ממדי כובה כי המחשב קרס בזמן הטעינה. אפשר לנסות שוב: לבטל ולסמן מחדש את התיבה.');return}
-   w3Lite=true;w3CanUp=boots===0&&!/mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);store.set('voy.3dBoot2',boots+1);addEventListener('pagehide',()=>{if(!w3Fail)store.set('voy.3dBoot2',0)});
+   const boots=store.get('voy.3dBoot3',0);w3Ultra=boots>=2;if(false){w3Fail=true;w3Stat('העולם התלת-ממדי כובה כי המחשב קרס בזמן הטעינה. אפשר לנסות שוב: לבטל ולסמן מחדש את התיבה.');return}
+   w3Lite=true;w3CanUp=boots===0&&!/mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(w3Gpu)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);store.set('voy.3dBoot3',boots+1);addEventListener('pagehide',()=>{if(!w3Fail)store.set('voy.3dBoot3',0)});
    if(!gl){let g1=null;try{g1=t.getContext('webgl')||t.getContext('experimental-webgl')}catch(e){}if(g1){w3Gl1=true;w3Lite=true;w3CanUp=false}}
    if(!gl&&!w3Gl1){w3Fail=true;w3Stat('העולם התלת-ממדי לא עלה: הדפדפן לא מאפשר גרפיקה תלת-ממדית. ב-Chrome: הגדרות > מערכת > להפעיל "שימוש בהאצת גרפיקה", ואז להפעיל מחדש את Chrome.');return}}
   w3Stat('טוען את העולם התלת-ממדי...');
@@ -1488,7 +1488,7 @@ const mixC=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 const CH_L=160,CH_X0=-420,CH_X1=90,CH_SX=3,CH_SZ=3;
 function init3D(){const T3=THREE;
   const r=new (w3Gl1&&T3.WebGL1Renderer?T3.WebGL1Renderer:T3.WebGLRenderer)({antialias:false,alpha:false,powerPreference:w3Lite?'default':'high-performance',stencil:false,depth:true});
-  r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{r.domElement.remove()}catch(_){}W3=null;w3Fail=true;store.set('voy.3dBoot2',Math.max(2,store.get('voy.3dBoot2',0)));w3Stat('העולם התלת-ממדי נעצר כי כרטיס המסך התעייף. בפעם הבאה הוא ייפתח במצב קל.')});
+  r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{r.domElement.remove()}catch(_){}W3=null;w3Fail=true;store.set('voy.3dBoot3',Math.max(2,store.get('voy.3dBoot3',0)));w3Stat('העולם התלת-ממדי נעצר כי כרטיס המסך התעייף. בפעם הבאה הוא ייפתח במצב קל.')});
   r.setPixelRatio(1);r.outputColorSpace=T3.SRGBColorSpace;r.toneMapping=T3.NoToneMapping;
   const el=r.domElement;el.id='c3';el.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0';cv.parentNode.insertBefore(el,cv);
   const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(58,16/9,.08,2600);scene.add(cam);
@@ -1786,7 +1786,7 @@ function render3D(dt){const w=W3,T3=w.T3,U=w.U;if(!w)return;
   // render: world to a target, then the painter's pass
   w.r.setRenderTarget(w.rt);w.r.render(w.scene,w.cam);w.r.setRenderTarget(null);
   const pm=w.post.mat.uniforms;pm.tD.value=w.rt.texture;pm.uPaint.value=paintOn&&!w3Ultra?1:0;pm.uR.value=w3Lite?1:2;
-  if(w3Ok<20){w3Ok+=dt;if(w3Ok>=20)store.set('voy.3dBoot2',0)}
+  if(w3Ok<20){w3Ok+=dt;if(w3Ok>=20)store.set('voy.3dBoot3',0)}
   // measured speed: after a quiet start, a fast computer gets the full picture
   if(w3CanUp&&w3Lite&&w3Ok>6){w3Fps.push(dt);if(w3Fps.length>=180){const avg=w3Fps.reduce((a,b)=>a+b,0)/w3Fps.length;w3Fps=[];if(avg<1/50){w3Lite=false;w.w=0;w.palmsDirty=1;w3Stat('העולם התלת-ממדי פועל ✓')}else w3CanUp=false}}pm.uFade.value=ease(fadeA);pm.uFlash.value=flash*mo*(.3+partyNow);
   pm.uWarm.value=.45+(plan.mood==='romantic'?.35:0)+P.dark*.1;pm.uT.value=T;
@@ -1897,13 +1897,13 @@ $('ytVid').onclick=()=>{$('ytBox').classList.toggle('novid');store.set('voy.yt.n
 $('ytBar').onclick=e=>{if(!yt.player||!yt.ready)return;const r=$('ytBar').getBoundingClientRect();yt.player.seekTo((e.clientX-r.left)/r.width*yt.player.getDuration(),true)};
 document.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(e.target.tagName==='INPUT'&&e.target.id!=='ytIn')return;if(ytParse(t)){e.preventDefault();ytAdd(t,true);closeYt();$('start').classList.add('hide')}});
 $('orBtn').onclick=orConnect;$('orCodeGo').onclick=()=>orExchange($('orCode').value);
-$('s3d').checked=w3On;$('s3dStat').textContent=w3Why;$('s3d').onchange=()=>{w3On=$('s3d').checked;if(w3On){store.set('voy.3dBoot2',0);w3Fail=false}store.set('voy.3d',w3On);if(w3On)load3D();else if(W3){W3.r.domElement.remove();W3=null}};$('sPaint').checked=paintOn;$('sPaint').onchange=()=>{paintOn=$('sPaint').checked;store.set('voy.paint',paintOn);rPrep=null;rTimer=0};$('sPh').checked=photosOn;$('sPh').onchange=()=>{photosOn=$('sPh').checked;store.set('voy.photos',photosOn);if(photosOn)loadPhotos()};$('phCred').innerHTML='3D: three.js (MIT).<br><br>Cut-out details from Wikimedia Commons, background removed and recoloured:<br>'+Object.values(PHOTOS).map(p=>p.cr).join('<br>');
+$('s3d').checked=w3On;$('s3dStat').textContent=w3Why;$('s3d').onchange=()=>{w3On=$('s3d').checked;if(w3On){store.set('voy.3dBoot3',0);w3Fail=false}store.set('voy.3d',w3On);if(w3On)load3D();else if(W3){W3.r.domElement.remove();W3=null}};$('sPaint').checked=paintOn;$('sPaint').onchange=()=>{paintOn=$('sPaint').checked;store.set('voy.paint',paintOn);rPrep=null;rTimer=0};$('sPh').checked=photosOn;$('sPh').onchange=()=>{photosOn=$('sPh').checked;store.set('voy.photos',photosOn);if(photosOn)loadPhotos()};$('phCred').innerHTML='3D: three.js (MIT).<br><br>Cut-out details from Wikimedia Commons, background removed and recoloured:<br>'+Object.values(PHOTOS).map(p=>p.cr).join('<br>');
 $('sLyr').checked=lyr.on;$('sLang').value=lyr.lang;$('sLyr').onchange=()=>{lyr.on=$('sLyr').checked;store.set('voy.lyr',lyr.on);lyr.fails=0;lyr.on?startLyrics():stopLyrics()};
 $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang);stopLyrics();lyr.fails=0;startLyrics()};
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v9  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot2',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v12  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

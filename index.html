@@ -111,7 +111,7 @@ details a{color:#cfe6ff}
       <div class="keyrow"><input id="sModel" type="text" spellcheck="false"><button id="sDefModel">ברירת מחדל</button></div></label>
     <label class="f"><span>כל כמה זמן ה-AI מחליט</span>
       <select id="sInt"><option value="60">כל דקה</option><option value="120">כל 2 דקות</option><option value="180">כל 3 דקות</option><option value="300">כל 5 דקות</option></select></label>
-    <label class="chk"><input id="s3d" type="checkbox"> עולם תלת-ממדי (שטים והולכים בתוכו; צריך אינטרנט בפעם הראשונה)</label>
+    <label class="chk" style="display:none"><input id="s3d" type="checkbox"> עולם תלת-ממדי (שטים והולכים בתוכו; צריך אינטרנט בפעם הראשונה)</label>
     <div id="s3dStat" style="font-size:13px;opacity:.85;margin:-2px 0 8px 26px"></div>
     <label class="chk"><input id="sPaint" type="checkbox"> העולם מצויר כציור שמן של אמן (בסגנון הרנסנס)</label>
     <label class="chk"><input id="sPh" type="checkbox"> פרטים מתמונות אמיתיות (עציץ, ורדים, ספל, ספינות עץ, עץ טיק בסירה)</label>
@@ -187,6 +187,8 @@ const SC={
 // lighter, softer colours taken from bright impressionist sea paintings (warm, gentle night)
 const SCPAINT={"dawn":{"skyT":"#a9b8dc","skyM":"#e9c9d6","skyB":"#ffe9cf","sun":"#fff8ea","glow":"#ffd0a0","far":"#bfcfdc","near":"#6c93b5","crest":"#ffffff","isle":"#a3a9c4","cloud":"#fff3ec","dark":0.08,"glowI":0.85},"day":{"skyT":"#7fb2dd","skyM":"#b4d3ea","skyB":"#e8f2f1","sun":"#fffef6","glow":"#fff3d0","far":"#9ccfd6","near":"#3f86a8","crest":"#ffffff","isle":"#8fb39a","cloud":"#ffffff","dark":0,"glowI":0.55},"tropical":{"skyT":"#6cbbe2","skyM":"#a8dfe6","skyB":"#eef7e6","sun":"#fffff2","glow":"#fff6cf","far":"#83d3cb","near":"#2c93a4","crest":"#ffffff","isle":"#7dbb8c","cloud":"#ffffff","dark":0,"glowI":0.55},"golden":{"skyT":"#8fabd0","skyM":"#f3cf9f","skyB":"#ffecc2","sun":"#fffbe8","glow":"#ffd98c","far":"#dcc39c","near":"#6f7f9c","crest":"#fff4d8","isle":"#a08e84","cloud":"#ffeed2","dark":0.08,"glowI":0.95},"sunset":{"skyT":"#8d8cc4","skyM":"#dba0bd","skyB":"#ffcfa8","sun":"#fff3d2","glow":"#ffae84","far":"#d9a3b4","near":"#64639a","crest":"#ffe3cb","isle":"#8a719c","cloud":"#ffc9bb","dark":0.22,"glowI":1},"twilight":{"skyT":"#6468a8","skyM":"#a493c8","skyB":"#ecc4d6","sun":"#fff3e6","glow":"#efc0f2","far":"#a79bcb","near":"#4a4b86","crest":"#f8e4ff","isle":"#6f669c","cloud":"#e2c8ec","dark":0.35,"glowI":0.85},"night":{"skyT":"#1c2b57","skyM":"#35508a","skyB":"#7288b4","sun":"#fff3d6","glow":"#ffd9a0","far":"#4a6b9e","near":"#1a2c52","crest":"#cfe6ff","isle":"#2b3c68","cloud":"#6f86b3","dark":0.65,"glowI":0.8,"bio":0.6},"polar":{"skyT":"#1b3155","skyM":"#2f6080","skyB":"#6aa3aa","sun":"#f4f8ff","glow":"#a9f0d8","far":"#48809a","near":"#173350","crest":"#c9f5ea","isle":"#2a4a63","cloud":"#6d9bab","dark":0.65,"glowI":0.65,"bio":0.5}};
 for(const k in SCPAINT)Object.assign(SC[k],SCPAINT[k]);
+const satHex=(h,k)=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),m=(c[0]+c[1]+c[2])/3;return '#'+c.map(v=>Math.max(0,Math.min(255,Math.round(m+(v-m)*k))).toString(16).padStart(2,'0')).join('')};
+for(const k in SCPAINT){const d=SCPAINT[k].dark>.5?1.15:1.45;for(const f of ['skyT','skyM','far','near','isle'])SC[k][f]=satHex(SC[k][f],d)}
 for(const k in SC)for(const c of CK)SC[k][c]=hex(SC[k][c]);
 const PALS=Object.keys(SC);
 function byHour(){const h=new Date().getHours();return h>=5&&h<9?'dawn':h>=9&&h<17?'day':h>=17&&h<20?'sunset':'night'}
@@ -381,17 +383,19 @@ function drawBow(){const cx=W/2,tipY=H*.86,by=H*1.03,hw=W*.2,bob=Math.sin(wt*1.1
   const lite=`brightness(${(1-.6*dk).toFixed(2)}) saturate(${(1-.3*dk).toFixed(2)})`;
   // deck sliver
   g.beginPath();g.moveTo(cx,tipY);g.quadraticCurveTo(cx-hw*.5,tipY+H*.04,cx-hw,by);g.lineTo(cx+hw,by);g.quadraticCurveTo(cx+hw*.5,tipY+H*.04,cx,tipY);g.closePath();
-  const tk=pat('teak');g.save();g.clip();if(tk){g.filter=lite;tk.setTransform(new DOMMatrix().rotate(90).scale(H/1300));g.fillStyle=tk}else g.fillStyle=rgba(shade([170,120,78],1,.6));g.fillRect(cx-hw,tipY-2,2*hw,by-tipY+4);g.filter='none';
+  const tk=pat('teak');g.save();g.clip();if(tk){tk.setTransform(new DOMMatrix().rotate(90).scale(H/1300));g.fillStyle=tk}else g.fillStyle=rgba(shade([170,120,78],1,.6));g.fillRect(cx-hw,tipY-2,2*hw,by-tipY+4);if(dk>.05){g.fillStyle=rgba([12,16,34],dk*.55);g.fillRect(cx-hw,tipY-2,2*hw,by-tipY+4)}
   let sg=g.createLinearGradient(0,tipY,0,by);sg.addColorStop(0,'rgba(255,230,190,.15)');sg.addColorStop(1,'rgba(30,15,5,.5)');g.fillStyle=sg;g.fillRect(cx-hw,tipY,2*hw,by-tipY);
   g.strokeStyle='rgba(40,22,10,.35)';g.lineWidth=Math.max(1,H*.0016);for(let i=-4;i<=4;i++){g.beginPath();g.moveTo(cx+i*hw*.02,tipY);g.lineTo(cx+i*hw*.26,by);g.stroke()}g.restore();
   // gunwales (wooden rails) up to the stem
   const dw=pat('darkwood');for(const sd of [-1,1]){g.beginPath();g.moveTo(cx,tipY-H*.012);g.quadraticCurveTo(cx+sd*hw*.5,tipY+H*.02,cx+sd*hw*1.15,by);g.lineTo(cx+sd*hw*1.02,by);g.quadraticCurveTo(cx+sd*hw*.42,tipY+H*.045,cx,tipY+H*.012);g.closePath();
-    g.save();g.clip();if(dw){g.filter=lite;dw.setTransform(new DOMMatrix().rotate(sd*60).scale(H/1500));g.fillStyle=dw}else g.fillStyle=rgba(shade([110,70,40],1,.6));g.fillRect(cx-hw*1.2,tipY-H*.02,hw*2.4,by-tipY+H*.04);g.filter='none';
+    g.save();g.clip();if(dw){dw.setTransform(new DOMMatrix().rotate(sd*60).scale(H/1500));g.fillStyle=dw}else g.fillStyle=rgba(shade([110,70,40],1,.6));g.fillRect(cx-hw*1.2,tipY-H*.02,hw*2.4,by-tipY+H*.04);g.filter='none';
     sg=g.createLinearGradient(cx,0,cx+sd*hw,0);sg.addColorStop(0,`rgba(255,220,170,${(sd>0)===!sl?.22:.05})`);sg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=sg;g.fillRect(cx-hw*1.2,tipY-H*.02,hw*2.4,by-tipY+H*.04);g.restore()}
   // bowsprit pole, and the forestay rope running up to the sail
   const bx=cx+W*.004,byy=tipY-H*.012,ex=cx+W*.008,ey=tipY-H*.12;g.lineCap='round';
   g.fillStyle=rgba(shade([70,45,26],1,.6));g.beginPath();g.moveTo(bx-H*.011,byy+H*.03);g.lineTo(ex-H*.004,ey);g.lineTo(ex+H*.004,ey);g.lineTo(bx+H*.011,byy+H*.03);g.closePath();g.fill();
   g.strokeStyle=rgba(shade([150,110,70],1,.6),.7);g.lineWidth=H*.005;g.beginPath();g.moveTo(bx+(sl?-1:1)*H*.004,byy+H*.02);g.lineTo(ex+(sl?-1:1)*H*.004,ey);g.stroke();
+  if(dk>.35){g.globalCompositeOperation='lighter';glow(ex,ey,H*.03,WARM,dk*.7);g.globalCompositeOperation='source-over'}
+  g.restore();return; // the rope and sail used to cross the picture; the view stays open now
   const topX=W*.66,sway=Math.sin(T*.6)*W*.004;
   g.strokeStyle=rgba(shade([196,176,140],1,.6));g.lineWidth=Math.max(1.5,H*.004);g.beginPath();g.moveTo(ex,ey);g.quadraticCurveTo((ex+topX)/2+sway,(ey-H*.1)/2,topX+sway,-H*.1);g.stroke();
   g.setLineDash([H*.006,H*.006]);g.strokeStyle='rgba(60,45,30,.35)';g.lineWidth=Math.max(1,H*.002);g.stroke();g.setLineDash([]);
@@ -457,7 +461,7 @@ async function loadPhoto(k){const P0=PHOTOS[k];try{const b=await idb.get(PHV+k);
  try{const c=await cutout(WM+P0.u,P0.m,P0.o);PH[k]=c;c.toBlob(b=>{if(b)idb.put(PHV+k,b).catch(()=>{})},'image/png')}catch(e){}}
 /* painted cut-outs (public-domain paintings) served with the page */
 const KIT=['cloud-1','cloud-2','cloud-3','cloud-4','cloud-5','palm','boat-red-sails','boat-yellow','boat-small','sloop','rowboat','parasol-red','parasol-yellow'];
-function loadKit(){for(const n of KIT){const im=new Image();im.onload=()=>{PH['k_'+n]=im};im.src='kit/'+n+'.webp'}}
+function loadKit(){for(const n of KIT){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.filter=n.startsWith('cloud')?'brightness(1.06)':'saturate(1.55) contrast(1.08)';x.drawImage(im,0,0);PH['k_'+n]=c}catch(e){PH['k_'+n]=im}};im.src='kit/'+n+'.webp'}}
 async function loadPhotos(){if(!photosOn)return;for(const k in PHOTOS){if(!PH[k])await loadPhoto(k)}for(const k in PAT)delete PAT[k]}
 function pat(k){if(!PH[k]||!photosOn)return null;return PAT[k]||(PAT[k]=g.createPattern(PH[k],'repeat'))}
 const ph=k=>photosOn&&PH[k]?PH[k]:null;
@@ -951,6 +955,7 @@ function draw(dt){
   let gr;artBlend((a,al,base)=>{g.globalAlpha=base?1:al;g.drawImage(a.sky,0,0);g.globalAlpha=1});
   const stI=P.stars*(.3+skyI.stars);
   if(stI>.01){g.fillStyle='#fff';for(const s of stars){const a=stI*s.b*(.55+.45*Math.sin(T*s.sp*(1+h*mo)+s.ph))*(1-s.y/HZ*.75)*(.85+h*.5*mo);if(a<.02)continue;g.globalAlpha=Math.min(1,a);g.fillRect(s.x,s.y,s.r,s.r)}g.globalAlpha=1}
+  skyStrokes();
   drawSky(dt);
   // sun / moon
   const R=P.sr*Math.min(W,H)*1.35,sx=P.sx*W,sy=P.sy*HZ;
@@ -968,6 +973,7 @@ function draw(dt){
   gr=g.createLinearGradient(0,HZ-H*.07,0,HZ);gr.addColorStop(0,rgba(P.skyB,0));gr.addColorStop(1,rgba(P.skyB,.35));g.fillStyle=gr;g.fillRect(0,HZ-H*.07,W,H*.07);
   // water in perspective + things on it, far to near
   artBlend((a,al,base)=>{g.globalAlpha=base?1:al;g.drawImage(a.sea,0,HZ-1);g.globalAlpha=1});
+  seaStrokes();
   lightPath(R,sx,mo);drawDashes(sx,R);
   const bk=beatK(),amp=((.75+.22*Math.sin(T*.21))*wav+mo*(b*1.5*bk+m*.9*(1-bk)+E*.7))*.45;
   const rows=[];for(const [D,z0,z1] of (view==='cliff'?[[12,60,200],[40,200,800],[140,800,3600]]:view==='sail'?[[3,9,45],[10,45,170],[34,170,700],[120,700,3200]]:[[1,2,14],[4,14,60],[15,60,260],[60,260,1000],[200,1000,3200]])){for(let n=Math.ceil((z0+scroll)/D);n*D-scroll<z1;n++){const z=n*D-scroll;
@@ -1009,7 +1015,7 @@ function draw(dt){
   if(view!=='cliff')drawPetals(dt);
   brushLayer();
   drawEdges(dt);
-  if(fadeA>0){g.fillStyle=rgba(mix3(P.skyM,[0,0,0],.35),ease(fadeA));g.fillRect(0,0,W,H)}
+  if(fadeA>0){g.fillStyle=rgba(mix3(mix3(P.skyB,P.skyM,.45),[20,26,50],P.dark*.5),ease(fadeA));g.fillRect(0,0,W,H)}
 }
 function drawObj(o){if(o.z<1)return;g.save();{const fk=fillK(o);if(fk<.98)g.globalAlpha=fk}if(!o.land){const top=o.sy+o.u*.12;g.beginPath();g.rect(-W,-H,3*W,top+H);g.clip()}
   if(o.vx<0){g.translate(o.sx,0);g.scale(-1,1);g.translate(-o.sx,0)}DRAW[o.type](o);g.restore();
@@ -1148,7 +1154,7 @@ function bank25(zw){if(view==='walk')return 2.2+1.6*h25(Math.floor(zw/5),3)+.8*M
 // a sprite drawn darker at night and lost in haze far away: 4 tinted copies, remade every few seconds
 function tint25(k,lv){const im=PH[k];if(!im)return null;const key=k+lv;if(C25.tint[key])return C25.tint[key];
   const c=document.createElement('canvas'),w=Math.min(im.width,360),h=Math.round(im.height*w/im.width);c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
-  x.globalCompositeOperation='source-atop';const hz=[0,.2,.4,.62][lv],dk=P.dark*.38;
+  x.globalCompositeOperation='source-atop';const hz=[0,.08,.24,.5][lv],dk=P.dark*.38;
   if(dk>.01){x.fillStyle=rgba([14,20,40],dk);x.fillRect(0,0,w,h)}if(hz>0){x.fillStyle=rgba(mix3(P.skyB,P.far,.4),hz*(1-P.dark*.4));x.fillRect(0,0,w,h)}
   const warm=clamp(1-Math.abs(P.dark-.4)/.3,0,1)*(1-P.moon);if(warm>.05){x.fillStyle=rgba(P.glow,.12*warm);x.fillRect(0,0,w,h)}
   return C25.tint[key]=c}
@@ -1162,11 +1168,27 @@ function kitClouds(dt){if(!PH['k_cloud-1'])return;const md=plan.mood,nC=md==='pa
   g.save();g.globalAlpha=clamp(.92-P.dark*.75,.2,.92);
   for(let i=0;i<nC;i++){const k='k_cloud-'+(1+i%5),fx=((h25(i,90)+kcOff*(.5+h25(i,91)))%1.4)-.2,y=HZ*(.12+h25(i,92)*.5),hh=HZ*(.13+h25(i,93)*.12)*(1-.4*(y/HZ));
     spr25(k,W*(1-fx),y+hh,hh,y/HZ<.35?120:400,h25(i,94)<.5)}g.restore()}
+/* visible brush strokes in the colours of the hour: sky dabs and long sea strokes (same strokes every time, only colours change) */
+const STK={sky:null,sea:null,key:'',t:-9,w:0};
+function strokeLayers(){const key=(P.skyT[0]>>3)+'.'+(P.skyM[1]>>3)+'.'+(P.far[2]>>3)+'.'+(P.near[1]>>3)+'.'+(P.dark*10|0);
+  if(STK.sky&&STK.w===W&&(key===STK.key||T-STK.t<3))return;STK.key=key;STK.t=T;STK.w=W;
+  const cw=Math.ceil(W/2),hs=Math.ceil(HZ/2),hw=Math.ceil((H-HZ)/2)+2;let q=7;const R=()=>{q=Math.imul(q^(q>>>15),0x2c1b3c6d)+0x9e3779b9|0;return ((q^(q>>>13))>>>0)/4294967296};
+  if(!STK.sky||STK.sky.width!==cw){STK.sky=document.createElement('canvas');STK.sea=document.createElement('canvas')}
+  STK.sky.width=cw;STK.sky.height=hs;STK.sea.width=cw;STK.sea.height=hw;
+  let x=STK.sky.getContext('2d');x.lineCap='round';
+  for(let i=0;i<cw*hs/70;i++){const px=R()*cw,py=R()*hs,t=py/hs,base=t<.5?mix3(P.skyT,P.skyM,t*2):mix3(P.skyM,P.skyB,t*2-1),r=R(),c=r<.3?mix3(base,WHITE,.25+R()*.3):r<.5?mix3(base,P.glow,.3):r<.75?mix3(base,P.skyT,.4):mix3(base,P.cloud,.45),a=-.3+R()*.6,l=8+R()*22;
+    x.strokeStyle=rgba(c,.12+R()*.2);x.lineWidth=3+R()*6;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5-1.5+R()*3,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
+  x=STK.sea.getContext('2d');x.lineCap='round';
+  for(let i=0;i<cw*hw/46;i++){const t=Math.pow(R(),1.5),py=t*hw,px=R()*cw,base=mix3(P.far,P.near,Math.min(1,t*1.2)),r=R(),c=r<.28?mix3(base,P.crest,.35+R()*.4):r<.5?mix3(base,P.skyM,.45):r<.62?mix3(base,P.glow,.45):r<.82?mix3(base,P.near,.5):mix3(base,[20,60,90],.3),l=(4+R()*14)*(1+t*3.5);
+    x.strokeStyle=rgba(c,.2+R()*.32);x.lineWidth=(1+R()*2)*(1+t*2.2);const yy=py+R()*2-1;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+l*.5,yy-1+R()*2,px+l,yy);x.stroke()}}
+function skyStrokes(){strokeLayers();g.drawImage(STK.sky,0,0,W,HZ)}
+function seaStrokes(){const d=Math.sin(T*.23)*W*.012,beat=(S.b.s||0)*motion,hh=H-HZ+4;g.drawImage(STK.sea,d-W*.02,HZ-1,W*1.04,hh);
+  g.save();g.globalAlpha=.45+.25*beat;g.translate(W,0);g.scale(-1,1);g.drawImage(STK.sea,-d*1.7-W*.03,HZ-1+Math.sin(T*.5)*2,W*1.06,hh);g.restore()}
 let brushTex=null,brushW=0;
 function brushLayer(){if(brushW!==W){brushW=W;const c=document.createElement('canvas');c.width=Math.ceil(W/2);c.height=Math.ceil(H/2);const x=c.getContext('2d');x.fillStyle='rgb(128,128,128)';x.fillRect(0,0,c.width,c.height);
-  x.lineCap='round';for(let i=0;i<c.width*c.height/90;i++){const px=Math.random()*c.width,py=Math.random()*c.height,a=(py/c.height<.5?0:.4)+rnd(-.5,.5),l=rnd(4,14),v=Math.random()<.5?200:60;
-    x.strokeStyle=`rgba(${v},${v},${v},${rnd(.08,.22)})`;x.lineWidth=rnd(1.5,3.5);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5+rnd(-1.5,1.5),px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}brushTex=c}
-  g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=.55;g.drawImage(brushTex,0,0,W,H);g.restore()}
+  x.lineCap='round';for(let i=0;i<c.width*c.height/90;i++){const px=Math.random()*c.width,py=Math.random()*c.height,a=(py/c.height<.5?.3:0)+rnd(-.45,.45),l=rnd(6,22),v=Math.random()<.5?215:45;
+    x.strokeStyle=`rgba(${v},${v},${v},${rnd(.08,.22)})`;x.lineWidth=rnd(2,5);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5+rnd(-1.5,1.5),px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}brushTex=c}
+  g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=.85;g.drawImage(brushTex,0,0,W,H);g.restore()}
 const pr0=k=>{const v=plan.props&&plan.props[k];return v==null?1:.3+v*1.5};
 function coast25(dt){
   if(!photosOn&&!PH.palm1){}
@@ -1176,7 +1198,7 @@ function coast25(dt){
   // limestone cliffs stand behind the jungle, so they are drawn first and the trees cover their feet
   if(place==='thailand'){const c=C25.cell,back=[];for(let n=Math.floor((scroll+zF)/c);n>=Math.floor((scroll+zN)/c);n--){const zw=n*c,z=zw-scroll;if(z<zN||z>zF)continue;
       if(n%9===0&&h25(n,2)<.8)back.push({z:z+40,k:'karst'+(1+(h25(n,3)*4|0)),x:edge25(zw)+34+h25(n,4)*90,h:60+h25(n,5)*70,fl:h25(n,6)<.5})}
-    back.sort((a,b)=>b.z-a.z);for(const it of back){const s=F/it.z;spr25(it.k,W/2+it.x*s,HZ+(camH+2)*s,it.h*s,it.z,it.fl)}}
+    back.sort((a,b)=>b.z-a.z);for(const it of back){const s=F/it.z,hh=it.h*s,al=clamp((H*.75-hh)/(H*.25),0,1);if(al<=0)continue;g.globalAlpha=al;spr25(it.k,W/2+it.x*s,HZ+(camH+2)*s,hh,it.z,it.fl);g.globalAlpha=1}}
   // land bank: slices far to near
   const PL=PLACES[place],sand=shade(PL.sand,1,.62),jung=place==='zanzibar'?[52,92,48]:place==='india'?[70,96,44]:[36,84,40];
   const zs=[];for(let z=zF;z>zN;z/=1.06)zs.push(z);zs.push(zN);
@@ -1191,8 +1213,15 @@ function coast25(dt){
       const gr=g.createLinearGradient(0,cur.Yt,0,cur.Yg);gr.addColorStop(0,rgba(mix3(c0,P.glow,.08*(1-dk)))); gr.addColorStop(1,rgba(c1));g.fillStyle=gr;
       g.beginPath();g.moveTo(prev.Xj,prev.Yg);const n=Math.max(2,Math.min(8,((cur.Xj-prev.Xj)/(6*DPR))|0));
       for(let i=0;i<=n;i++){const t=i/n,X=lerp(prev.Xt,cur.Xt,t),Y=lerp(prev.Yt,cur.Yt,t),ss=lerp(prev.s,cur.s,t);g.lineTo(X,Y-ss*(1.2+2.4*h25(Math.floor((lerp(prev.z,z,t)+scroll)*1.3),7)))}
-      g.lineTo(cur.Xj,cur.Yg);g.lineTo(W*2,cur.Yg);g.lineTo(W*2,cur.Yt);g.lineTo(W*2,prev.Yt);g.closePath();g.fill()}
+      g.lineTo(cur.Xj,cur.Yg);g.lineTo(W*2,cur.Yg);g.lineTo(W*2,cur.Yt);g.lineTo(W*2,prev.Yt);g.closePath();g.fill();g.strokeStyle=rgba(c0);g.lineWidth=1.5;g.stroke()}
     prev=cur}
+  // the jungle is painted with dabs of many greens that sit in the world, so the canopy has depth and passes by
+  {const cc=7,zM=view==='walk'?420:900,sunny=mix3([150,188,92],P.glow,.15),dkk=P.dark;
+   for(let n=Math.floor((scroll+zM)/cc);n>=Math.floor((scroll+zN)/cc);n--){const zw=n*cc,z=zw-scroll;if(z<zN+1||z>zM)continue;const s=F/z,bk=bank25(zw),xj=edge25(zw)+(view==='walk'?4:7),hz=clamp((z-120)/1300,0,1),sl=view==='walk'?.8:1.6,nd=z<200?11:z<450?7:4;
+    for(let j=0;j<nd;j++){const u=h25(n,200+j)*2.1,v=u<1?u*(.7+.45*h25(n,210+j)):.92+.3*h25(n,210+j),r=h25(n,220+j),col=r<.3?sunny:r<.55?[88,150,70]:r<.8?[40,104,66]:[26,74,60];
+      const X=W/2+(xj+u*bk*sl+h25(n,230+j)*cc*.3)*s,Y=HZ+(camH-v*bk-.3)*s,rad=bk*(.1+.1*h25(n,240+j))*s;if(X-rad>W||rad<1.2)continue;
+      g.fillStyle=rgba(mix3(mix3(col,P.far,hz*.7),[10,18,34],dkk*.55),.88);g.beginPath();g.ellipse(X,Y,rad*1.5,rad*.7,-.5+h25(n,250+j)*1,0,7);g.fill();
+      if(rad>7){g.fillStyle=rgba(mix3(mix3(col,sunny,.45),P.far,hz*.7),.45*(1-dkk*.7));g.beginPath();g.ellipse(X-rad*.35,Y-rad*.3,rad*.75,rad*.28,-.5+h25(n,250+j)*1,0,7);g.fill();g.fillStyle=rgba(mix3(col,[14,40,40],.6),.35);g.beginPath();g.ellipse(X+rad*.3,Y+rad*.35,rad*.8,rad*.25,-.5+h25(n,250+j)*1,0,7);g.fill()}}}}
   // things placed in the world, cell by cell
   const c=C25.cell,n0=Math.floor((scroll+zN)/c),n1=Math.floor((scroll+zF)/c);
   for(let n=n1;n>=n0;n--){const zw=n*c,z=zw-scroll;if(z<zN||z>zF)continue;const xe=edge25(zw),r=h25(n,1);
@@ -1583,7 +1612,7 @@ function drawReal(dt){P=cur;const mo=motion,b=S.b.s,h=S.h.s,bk=beatK();
 const partyCol=t=>{const c=[[255,90,160],[90,160,255],[255,190,60],[150,90,255]];return c[Math.floor(t/4)%c.length]};
 
 /* ================= the 3D world: sail along real-looking coasts, walk the beach, painted like an old master ================= */
-let w3On=store.get('voy.3d2',false),W3=null,w3Fail=false,w3Why='',w3Err=0,w3Lite=false,w3Ultra=false,w3CanUp=false,w3Fps=[],w3Gl1=false,w3Gpu='',w3Ok=0;
+let w3On=false,/* one engine only: the painted depth world. The old WebGL world stays off. */W3=null,w3Fail=false,w3Why='',w3Err=0,w3Lite=false,w3Ultra=false,w3CanUp=false,w3Fps=[],w3Gl1=false,w3Gpu='',w3Ok=0;
 function w3Stat(t){w3Why=t;const e=document.getElementById('s3dStat');if(e)e.textContent=t}
 function load3D(){if(!w3On||W3||w3Fail)return;if(window.THREE){init3D();return}
   {const t=document.createElement('canvas'),gl=t.getContext('webgl2');if(gl){try{const di=gl.getExtension('WEBGL_debug_renderer_info');w3Gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):''}catch(e){}}
@@ -2044,7 +2073,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadKit();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v19  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v21  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

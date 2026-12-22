@@ -1176,8 +1176,8 @@ function strokeLayers(){const key=(P.skyT[0]>>3)+'.'+(P.skyM[1]>>3)+'.'+(P.far[2
   if(!STK.sky||STK.sky.width!==cw){STK.sky=document.createElement('canvas');STK.sea=document.createElement('canvas')}
   STK.sky.width=cw;STK.sky.height=hs;STK.sea.width=cw;STK.sea.height=hw;
   let x=STK.sky.getContext('2d');x.lineCap='round';
-  for(let i=0;i<cw*hs/70;i++){const px=R()*cw,py=R()*hs,t=py/hs,base=t<.5?mix3(P.skyT,P.skyM,t*2):mix3(P.skyM,P.skyB,t*2-1),r=R(),c=r<.3?mix3(base,WHITE,.25+R()*.3):r<.5?mix3(base,P.glow,.3):r<.75?mix3(base,P.skyT,.4):mix3(base,P.cloud,.45),a=-.3+R()*.6,l=8+R()*22;
-    x.strokeStyle=rgba(c,.12+R()*.2);x.lineWidth=3+R()*6;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5-1.5+R()*3,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
+  for(let i=0;i<cw*hs/70;i++){const px=R()*cw,py=R()*hs,t=py/hs,base=t<.5?mix3(P.skyT,P.skyM,t*2):mix3(P.skyM,P.skyB,t*2-1),r=R(),c=r<.3?mix3(base,WHITE,.25+R()*.3):r<.5?mix3(base,P.glow,.3):r<.75?mix3(base,P.skyT,.18):mix3(base,P.cloud,.45),a=-.3+R()*.6,l=8+R()*22;
+    x.strokeStyle=rgba(c,.1+R()*.16);x.lineWidth=3+R()*6;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5-1.5+R()*3,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
   x=STK.sea.getContext('2d');x.lineCap='round';
   for(let i=0;i<cw*hw/46;i++){const t=Math.pow(R(),1.5),py=t*hw,px=R()*cw,base=mix3(P.far,P.near,Math.min(1,t*1.2)),r=R(),c=r<.28?mix3(base,P.crest,.35+R()*.4):r<.5?mix3(base,P.skyM,.45):r<.62?mix3(base,P.glow,.45):r<.82?mix3(base,P.near,.5):mix3(base,[20,60,90],.3),l=(4+R()*14)*(1+t*3.5);
     x.strokeStyle=rgba(c,.2+R()*.32);x.lineWidth=(1+R()*2)*(1+t*2.2);const yy=py+R()*2-1;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+l*.5,yy-1+R()*2,px+l,yy);x.stroke()}}
@@ -1198,7 +1198,7 @@ function coast25(dt){
   // limestone cliffs stand behind the jungle, so they are drawn first and the trees cover their feet
   if(place==='thailand'){const c=C25.cell,back=[];for(let n=Math.floor((scroll+zF)/c);n>=Math.floor((scroll+zN)/c);n--){const zw=n*c,z=zw-scroll;if(z<zN||z>zF)continue;
       if(n%9===0&&h25(n,2)<.8)back.push({z:z+40,k:'karst'+(1+(h25(n,3)*4|0)),x:edge25(zw)+34+h25(n,4)*90,h:60+h25(n,5)*70,fl:h25(n,6)<.5})}
-    back.sort((a,b)=>b.z-a.z);for(const it of back){const s=F/it.z,hh=it.h*s,al=clamp((H*.75-hh)/(H*.25),0,1);if(al<=0)continue;g.globalAlpha=al;spr25(it.k,W/2+it.x*s,HZ+(camH+2)*s,hh,it.z,it.fl);g.globalAlpha=1}}
+    back.sort((a,b)=>b.z-a.z);for(const it of back){const s=F/it.z,hh=it.h*s,al=clamp((H*.75-hh)/(H*.25),0,1);if(al<=0)continue;g.save();g.beginPath();g.rect(0,0,W,HZ+(camH-.3)*s);g.clip();g.globalAlpha=al;spr25(it.k,W/2+it.x*s,HZ+(camH+2)*s,hh,it.z,it.fl);g.restore()}}
   // land bank: slices far to near
   const PL=PLACES[place],sand=shade(PL.sand,1,.62),jung=place==='zanzibar'?[52,92,48]:place==='india'?[70,96,44]:[36,84,40];
   const zs=[];for(let z=zF;z>zN;z/=1.06)zs.push(z);zs.push(zN);
@@ -2073,7 +2073,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadKit();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v21  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v22  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>

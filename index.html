@@ -219,7 +219,7 @@ function build(){
   bio=[];for(let i=0;i<150;i++)bio.push(newBio(true));
   layers=[];for(let i=0;i<NL;i++){const d=i/(NL-1);const wlen=W*(.16+.55*d);const k1=2*Math.PI/wlen;
     layers.push({d,base:HZ+(H-HZ)*(.012+.9*Math.pow(d,1.7)),a0:H*(.0025+.03*Math.pow(d,1.5)),k1,k2:k1*2.31,k3:k1*5.07,s1:.5+.5*d,s2:.35+.4*d,s3:.9+.6*d,p1:rnd(0,7),p2:rnd(0,7),p3:rnd(0,7),off:0})}
-  vign=g.createRadialGradient(W/2,H*.48,Math.min(W,H)*.35,W/2,H*.48,Math.max(W,H)*.78);vign.addColorStop(0,'rgba(0,0,0,0)');vign.addColorStop(1,'rgba(0,0,0,.32)');
+  vign=g.createRadialGradient(W/2,H*.48,Math.min(W,H)*.35,W/2,H*.48,Math.max(W,H)*.78);vign.addColorStop(0,'rgba(0,0,0,0)');vign.addColorStop(1,'rgba(0,0,0,.16)');
   const gc=document.createElement('canvas');gc.width=gc.height=160;const gx=gc.getContext('2d');const id=gx.createImageData(160,160);
   for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=20}gx.putImageData(id,0,0);grainPat=g.createPattern(gc,'repeat');buildArt();
 }
@@ -422,9 +422,16 @@ const PHOTOS={
  karst2:{u:'7/73/Khao_Phing_Kan_%2814974551496%29.jpg/500px-Khao_Phing_Kan_%2814974551496%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[0,0,1,.78],keepBottom:1},cr:'Khao Phing Kan, Robert Haandrikman, CC BY 2.0'},
  karst3:{u:'6/6f/Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%281%29.jpg/500px-Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%281%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[.08,0,1,.93],keepBottom:1},cr:'Phang Nga J. Bond Island, Roma Neus, CC BY 3.0'},
  karst4:{u:'1/10/Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%284%29.jpg/500px-Phan_Nga_%282013_Dec.%29_%22J.Bond_Island%22_-_panoramio_%284%29.jpg',m:'sky',o:{...SKYK,step:18,crop:[.2,0,1,.82],keepBottom:1},cr:'Phang Nga J. Bond Island, Roma Neus, CC BY 3.0'},
+ bal1:{u:'e/e6/Red_and_orange_hot_air_balloon_%28Unsplash%29.jpg/500px-Red_and_orange_hot_air_balloon_%28Unsplash%29.jpg',m:'sky',o:{...SKYK,step:20},cr:'Hot air balloon, Aaron Burden, CC0'},
+ bal2:{u:'9/99/Hot-air_balloon_in_Tambov_-_02.jpg/500px-Hot-air_balloon_in_Tambov_-_02.jpg',m:'sky',o:{...SKYK,step:20},cr:'Hot-air balloon in Tambov, Alexander Novikov, CC BY-SA 4.0'},
+ bal3:{u:'4/40/Hot_air_balloon_IMGP0344a.jpg/500px-Hot_air_balloon_IMGP0344a.jpg',m:'sky',o:{...SKYK,step:20},cr:'Hot air balloon, Alexey V. Kurochkin, CC BY-SA 4.0'},
+ bal4:{u:'0/0e/Hot_air_balloon_with_hearts.jpg/500px-Hot_air_balloon_with_hearts.jpg',m:'sky',o:{...SKYK,step:20},cr:'Hot air balloon with hearts, Gian Cayetano, CC BY 2.0'},
+ flw1:{u:'8/89/Leaf_with_more_roses.jpg/500px-Leaf_with_more_roses.jpg',m:'sky',o:{...SKYK,step:20,holes:1},cr:'Bougainvillea, Warfaa Jibriil, CC BY-SA 4.0'},
+ flw2:{u:'8/80/Bright_magenta_Bougainvillea_flowers_against_cloudy_blue_sky.jpg/500px-Bright_magenta_Bougainvillea_flowers_against_cloudy_blue_sky.jpg',m:'sky',o:{...SKYK,step:20,holes:1},cr:'Bougainvillea, Gkm563, CC0'},
+ flw3:{u:'8/85/Mauve_on_Blue_-_Flickr_-_AdaMacey.jpg/500px-Mauve_on_Blue_-_Flickr_-_AdaMacey.jpg',m:'sky',o:{...SKYK,step:20,holes:1},cr:'Mauve on Blue, AdaMacey, CC BY 2.0'},
  palm1:{u:'d/db/A_Palm_tree.jpg/500px-A_Palm_tree.jpg',m:'sky',o:{...SKYK,crop:[.12,.12,.95,.985],holes:1},an:.43,cr:'A Palm tree, Kenogenic, CC BY-SA 4.0'},
  palm2:{u:'0/09/Topical_palm%2C_Coconut_Tree.jpg/500px-Topical_palm%2C_Coconut_Tree.jpg',m:'sky',o:{...SKYK,crop:[.08,.2,.9,.99],holes:1},an:.57,cr:'Topical palm, Coconut Tree, Rica Rentutar, CC BY 4.0'}};
-const PHV='p5';const PH={},PAT={};let photosOn=store.get('voy.photos',true);
+const PHV='p6';const PH={},PAT={};let photosOn=store.get('voy.photos',true);
 function cutLoad(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=url})}
 async function cutout(url,mode,o={}){const im=await cutLoad(url);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
  if(o.crop){const [a,b,cc,dd]=o.crop;const W0=im.naturalWidth,H0=im.naturalHeight;c.width=Math.round((cc-a)*W0);c.height=Math.round((dd-b)*H0);x.drawImage(im,-a*W0,-b*H0)}else x.drawImage(im,0,0);
@@ -972,7 +979,7 @@ function draw(dt){
   g.globalCompositeOperation='source-over';g.restore();
   if(view==='sail')drawBow();else if(view==='hammock')fgHammock();else if(view==='swing')fgSwing();else if(view==='cliff')fgCliff();
   if(view!=='cliff')drawPetals(dt);
-  
+  brushLayer();
   drawEdges(dt);
   if(fadeA>0){g.fillStyle=rgba(mix3(P.skyM,[0,0,0],.35),ease(fadeA));g.fillRect(0,0,W,H)}
 }
@@ -1109,16 +1116,21 @@ const C25={cell:14,tint:{},tintT:-9,tintKey:''};
 function h25(n,k){let x=Math.imul((n|0)^0x9e3779b9,0x85ebca6b)^Math.imul(k|0,0xc2b2ae35);x^=x>>>15;x=Math.imul(x,0x2c1b3c6d);x^=x>>>12;return (x>>>0)/4294967296}
 // right-hand land edge (water side) in world units, for a world distance zw
 function edge25(zw){return view==='walk'?shoreX(zw-scroll)+9+3*Math.sin(zw*.021)+1.5*Math.sin(zw*.07):48+18*Math.sin(zw*.0037)+7*Math.sin(zw*.011+1)}
-function bank25(zw){const t=place==='thailand'?14:place==='india'?10:7;return t+5*h25(Math.floor(zw/9),3)+4*Math.sin(zw*.013)}
+function bank25(zw){if(view==='walk')return 2.2+1.6*h25(Math.floor(zw/5),3)+.8*Math.sin(zw*.05);const t=place==='thailand'?14:place==='india'?10:7;return t+5*h25(Math.floor(zw/9),3)+4*Math.sin(zw*.013)}
 // a sprite drawn darker at night and lost in haze far away: 4 tinted copies, remade every few seconds
 function tint25(k,lv){const im=PH[k];if(!im)return null;const key=k+lv;if(C25.tint[key])return C25.tint[key];
   const c=document.createElement('canvas'),w=Math.min(im.width,360),h=Math.round(im.height*w/im.width);c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
-  x.globalCompositeOperation='source-atop';const hz=[0,.22,.45,.7][lv],dk=P.dark*.62;
+  x.globalCompositeOperation='source-atop';const hz=[0,.2,.4,.62][lv],dk=P.dark*.38;
   if(dk>.01){x.fillStyle=rgba([14,20,40],dk);x.fillRect(0,0,w,h)}if(hz>0){x.fillStyle=rgba(mix3(P.skyB,P.far,.4),hz*(1-P.dark*.4));x.fillRect(0,0,w,h)}
   const warm=clamp(1-Math.abs(P.dark-.4)/.3,0,1)*(1-P.moon);if(warm>.05){x.fillStyle=rgba(P.glow,.12*warm);x.fillRect(0,0,w,h)}
   return C25.tint[key]=c}
 function spr25(k,X,Yb,hgt,z,flip,anX=.5){const lv=z<60?0:z<220?1:z<700?2:3,im=tint25(k,lv);if(!im)return false;const w=hgt*im.width/im.height;
   if(X+w*(1-anX)<-20||X-w*anX>W+20||hgt<1.2)return true;if(flip){g.save();g.translate(X,0);g.scale(-1,1);g.drawImage(im,-w*anX,Yb-hgt,w,hgt);g.restore()}else g.drawImage(im,X-w*anX,Yb-hgt,w,hgt);return true}
+let brushTex=null,brushW=0;
+function brushLayer(){if(brushW!==W){brushW=W;const c=document.createElement('canvas');c.width=Math.ceil(W/2);c.height=Math.ceil(H/2);const x=c.getContext('2d');x.fillStyle='rgb(128,128,128)';x.fillRect(0,0,c.width,c.height);
+  x.lineCap='round';for(let i=0;i<c.width*c.height/90;i++){const px=Math.random()*c.width,py=Math.random()*c.height,a=(py/c.height<.5?0:.4)+rnd(-.5,.5),l=rnd(4,14),v=Math.random()<.5?200:60;
+    x.strokeStyle=`rgba(${v},${v},${v},${rnd(.08,.22)})`;x.lineWidth=rnd(1.5,3.5);x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5+rnd(-1.5,1.5),px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}brushTex=c}
+  g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=.55;g.drawImage(brushTex,0,0,W,H);g.restore()}
 function coast25(dt){
   if(!photosOn&&!PH.palm1){}
   const key=(P.dark*20|0)+'|'+(P.skyB[0]>>4)+(P.skyB[1]>>4)+(P.far[0]>>4);if(key!==C25.tintKey&&T-C25.tintT>2.5){C25.tint={};C25.tintKey=key;C25.tintT=T}
@@ -1149,14 +1161,30 @@ function coast25(dt){
     if(place==='thailand'&&view==='sail'&&n%23===5){const kk='karst'+(1+(h25(n,7)*4|0));items.push({z,k:kk,x:-(60+h25(n,8)*260),y:-1.5,h:40+h25(n,9)*60,fl:h25(n,11)<.5})}
     // boats moored off the beach
     if(n%5===2&&h25(n,12)<.6){const bk=place==='zanzibar'?(h25(n,13)<.5?'dhow1':'dhow2'):'longtail1';items.push({z,k:bk,x:xe-(view==='walk'?8:10)-h25(n,14)*18,y:-.45+Math.sin(T*1.1+n)*.08,h:bk==='longtail1'?3.2:8,fl:h25(n,15)<.5,boat:1})}}
+  // music decides how lively the world is: calm = sparse and slow, happy = colourful, party = full
+  const md=plan.mood,live=md==='party'?1:md==='fun'?.75:md==='romantic'?.45:.3;
+  for(let n=n1;n>=n0;n--){const zw=n*c,z=zw-scroll;if(z<zN||z>zF)continue;const xe=edge25(zw);
+    // flowering bushes along the jungle edge
+    if(h25(n,60)<.25+live*.45){const fk='flw'+(1+(h25(n,61)*3|0));items.push({z:z+h25(n,62)*c,k:fk,x:xe+(view==='walk'?3:5)+h25(n,63)*3,y:-.2,h:2.2+h25(n,64)*2.2,fl:h25(n,65)<.5,flower:1})}
+    // at night: far warm lights along the shore (huts, lanterns)
+    if(P.dark>.3&&h25(n,80)<.35){items.push({z,light:1,x:xe+(view==='walk'?4:7)+h25(n,81)*4,y:1+h25(n,82)*2,c:h25(n,83)<.7?WARM:FIRE,ph:h25(n,84)*7})}
+    // hot-air balloons drifting over the bay when the music is happy (fewer at night)
+    if(n%6===1&&h25(n,70)<live*.55*(1-P.dark*.6)){const bk='bal'+(1+(h25(n,71)*4|0)),alt=50+h25(n,72)*160+Math.sin(T*.25+n)*6;items.push({z:z*2.2+200,k:bk,x:(h25(n,73)-.6)*900,y:alt,h:22,fl:false,bal:1})}}
   items.sort((a,b)=>b.z-a.z);
-  for(const it of items){if(!PH[it.k])continue;const s=F/it.z,X=W/2+it.x*s,Yb=HZ+(camH-it.y)*s;
+  const beat=(S.b.s||0)*motion,sway=.012+.03*live+.05*beat;
+  for(const it of items){if(it.light){const s=F/it.z;glow(W/2+it.x*s,HZ+(camH-it.y)*s,Math.max(2.5,s*.9),it.c,P.dark*(.55+.12*Math.sin(T*1.7+it.ph)));continue}if(!PH[it.k])continue;const s=F/it.z,X=W/2+it.x*s,Yb=HZ+(camH-it.y)*s;
     if(it.palm){// trunk drawn, crown from the photo
-      const ht=it.h*s,lean=(it.fl?-1:1)*ht*.12,sw=Math.sin(T*1.1+it.z)*ht*.012;const tw=Math.max(1,ht*.025);
+      const ht=it.h*s,lean=(it.fl?-1:1)*ht*.12,sw=Math.sin(T*(1.1+live)+it.z)*ht*sway;const tw=Math.max(1,ht*.025);
       const tc=mix3(mix3([120,98,72],P.far,clamp((it.z-150)/1500,0,1)*.7),[10,14,24],P.dark*.6);g.strokeStyle=rgba(tc);g.lineWidth=tw;g.lineCap='round';
       g.beginPath();g.moveTo(X,Yb);g.quadraticCurveTo(X+lean*.2,Yb-ht*.5,X+lean+sw,Yb-ht*.8);g.stroke();
       spr25(it.k,X+lean+sw,Yb-ht*.8+ht*.62*.33,ht*.62,it.z,it.fl,PHOTOS[it.k].an||.5)}
-    else spr25(it.k,X,Yb,it.h*s,it.z,it.fl)}}
+    else if(it.flower){const b=1+beat*.06*Math.sin(it.z);spr25(it.k,X,Yb,it.h*s*b,it.z,it.fl)}
+    else spr25(it.k,X,Yb,it.h*s,it.z,it.fl)}
+  // party: strings of coloured lights from palm to palm
+  if(md==='party'||md==='fun'&&P.dark>.4){let last=null;g.globalCompositeOperation='lighter';
+    for(const it of items){if(!it.palm||it.z>500)continue;const s=F/it.z,X=W/2+it.x*s,Y=HZ+(camH-it.y-it.h*.7)*s;
+      if(last&&Math.abs(last.z-it.z)<40){for(let i=1;i<8;i++){const t=i/8,x=lerp(last.X,X,t),y=lerp(last.Y,Y,t)+Math.sin(t*Math.PI)*s*1.2,c=PARTYC[(i+(T*3|0))%PARTYC.length];glow(x,y,Math.max(3,s*.45),c,.3+.15*beat)}}last={X,Y,z:it.z}}
+    g.globalCompositeOperation='source-over'}}
 function walkGround(){const PL=PLACES[place],sand=shade(PL.sand,1,.62),wet=mix3(sand,P.near,.16);
   const wash=.5+.5*Math.sin(T*.55),pts=[[],[],[],[]];
   for(let i=0;i<=70;i++){const z=1.1*Math.pow(1.1,i);if(z>1500)break;const s=F/z,y=HZ+camH*s,sx0=shoreX(z);
@@ -1964,7 +1992,7 @@ $('sLang').onchange=()=>{lyr.lang=$('sLang').value;store.set('voy.lang',lyr.lang
 {const code=new URLSearchParams(location.search).get('code');if(code){history.replaceState(null,'',location.pathname);openSet();orExchange(code)}}
 detectOllama();loadPhotos();load3D();
 if(/diag/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font:16px monospace;padding:8px;direction:ltr;white-space:pre';document.body.appendChild(d);
- setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v15  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
+ setInterval(()=>{let gl2='?';try{gl2=!!document.createElement('canvas').getContext('webgl2')+' webgl1:'+!!document.createElement('canvas').getContext('webgl')}catch(e){gl2='err '+e.message}d.textContent=`v16  3D on:${w3On} W3:${!!W3} fail:${w3Fail} lite:${w3Lite} ultra:${w3Ultra}\nwhy: ${w3Why}\ngpu: ${w3Gpu}\nwebgl2:${gl2} THREE:${!!window.THREE} boots:${store.get('voy.3dBoot3',0)}\nsw:${!!(navigator.serviceWorker&&navigator.serviceWorker.controller)} ${innerWidth}x${innerHeight} dpr:${devicePixelRatio}`},1000)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sQual').value=qual;$('sQual').onchange=()=>{qual=$('sQual').value;store.set('voy.qual',qual);for(const c of clouds)c.key='';resize()};
 </script>
